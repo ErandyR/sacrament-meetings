@@ -12,7 +12,11 @@ export default async function MeetingsPage(props: {
 }) {
     const searchParams = await props.searchParams;
     const query = searchParams?.query ?? '';
-    const currentPage = Number(searchParams?.page) || 1;
+    const requestedPage = Number(searchParams?.page);
+    const currentPage =
+        Number.isInteger(requestedPage) && requestedPage > 0
+            ? requestedPage
+            : 1;
 
     const [meetings, totalPages] = await Promise.all([
         getMeetings(query, currentPage),

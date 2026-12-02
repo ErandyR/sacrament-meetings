@@ -46,6 +46,40 @@ export async function getMeetings(
     return rows as unknown as SacramentMeeting[];
 }
 
+// Retrieve all meetings without pagination
+export async function getAllMeetings(
+    query: string = ''
+): Promise<SacramentMeeting[]> {
+    const searchTerm = `%${query}%`;
+
+    const rows = await sql`
+    SELECT
+      id,
+      to_char(date, 'YYYY-MM-DD') AS "date",
+      meeting_type AS "meetingType",
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn AS "openingHymn",
+      opening_prayer AS "openingPrayer",
+      ward_business AS "wardBusiness",
+      stake_business AS "stakeBusiness",
+      sacrament_hymn AS "sacramentHymn",
+      speakers,
+      closing_hymn AS "closingHymn",
+      closing_prayer AS "closingPrayer"
+    FROM meetings
+    WHERE
+      presiding ILIKE ${searchTerm}
+      OR conducting ILIKE ${searchTerm}
+      OR meeting_type ILIKE ${searchTerm}
+      OR speakers::text ILIKE ${searchTerm}
+    ORDER BY date DESC
+  `;
+
+    return rows as unknown as SacramentMeeting[];
+}
+
 // Retrieve one meeting by date
 export async function getMeetingByDate(
     date: string
