@@ -1,5 +1,5 @@
 import MeetingCard from "@/components/MeetingCard";
-import type { SacramentMeeting } from "@/lib/types";
+
 import {
     getMeetings,
     getMeetingsTotalPages,
