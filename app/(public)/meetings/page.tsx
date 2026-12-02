@@ -1,4 +1,6 @@
-import MeetingCard from "@/components/MeetingCard";
+
+import Link from 'next/link';
+import MeetingCard from '@/components/MeetingCard';
 
 import {
     getMeetings,
@@ -24,12 +26,38 @@ export default async function MeetingsPage(props: {
     ]);
 
     return (
-        <div>
+        <main className="mx-auto max-w-4xl px-4 py-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900">
+                        Sacrament Meetings
+                    </h1>
+                    <p className="mt-2 text-gray-600">
+                        View and manage ward sacrament meetings.
+                    </p>
+                </div>
+
+                <Link
+                    href="/meetings/new"
+                    className="inline-flex items-center rounded-lg bg-blue-800 px-5 py-3 font-semibold text-white hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                    + Create Meeting
+                </Link>
+            </div>
+
             <MeetingSearch />
-            {meetings.map((m) => (
-                <MeetingCard key={m.id} meeting={m} />
-            ))}
+
+            {meetings.length > 0 ? (
+                meetings.map((meeting) => (
+                    <MeetingCard key={meeting.id} meeting={meeting} />
+                ))
+            ) : (
+                <p className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center text-gray-600">
+                    No meetings found. Try another search or create a new meeting.
+                </p>
+            )}
+
             <Pagination totalPages={totalPages} />
-        </div>
+        </main>
     );
 }

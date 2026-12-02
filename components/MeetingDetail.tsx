@@ -107,8 +107,10 @@ export default function MeetingDetail({ meeting }: MeetingDetailProps) {
                     Sacrament
                 </h3>
 
-                <p>
-                    <strong>Sacrament Hymn:</strong>{" "}
+                <p className="text-gray-900">
+                    <strong className="text-blue-950">
+                        Sacrament Hymn:
+                    </strong>{" "}
                     {meeting.sacramentHymn?.title ?? "No hymn selected"}
                     {meeting.sacramentHymn?.number
                         ? ` (Hymn ${meeting.sacramentHymn.number})`
