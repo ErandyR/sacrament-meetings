@@ -1,7 +1,7 @@
 
 import { Suspense } from "react";
 import MeetingDetail from "@/components/MeetingDetail";
-import type { SacramentMeeting } from "@/lib/types";
+import { getMeetingById } from "@/lib/meeting-db";
 import { notFound } from "next/navigation";
 
 interface MeetingPageProps {
@@ -10,21 +10,20 @@ interface MeetingPageProps {
 
 async function MeetingContent({ params }: MeetingPageProps) {
     const { id } = await params;
+    const meetingId = Number(id);
 
-    const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/meetings/${id}`,
-        { cache: "no-store" }
-    );
-
-    if (response.status === 404 || response.status === 400) {
+    // Validate the meeting ID
+    if (!Number.isInteger(meetingId) || meetingId <= 0) {
         notFound();
     }
 
-    if (!response.ok) {
-        throw new Error("Failed to fetch meeting details");
-    }
+    // Retrieve the meeting directly from the database
+    const meeting = await getMeetingById(meetingId);
 
-    const meeting: SacramentMeeting = await response.json();
+    // Handle meetings that do not exist
+    if (!meeting) {
+        notFound();
+    }
 
     return (
         <section>
