@@ -1,13 +1,20 @@
-import type { ReactNode } from 'react';
 
-export default function AdminLayout({
+import type { ReactNode } from "react";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
+
+export const instant = false;
+
+export default async function AdminLayout({
     children,
 }: {
     children: ReactNode;
 }) {
-    return (
-        <div>
-            {children}
-        </div>
-    );
+    const session = await auth();
+
+    if (!session?.user) {
+        redirect("/login");
+    }
+
+    return <div>{children}</div>;
 }

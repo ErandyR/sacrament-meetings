@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Sacrament Meetings | Sacrament Meeting Planner",
+    description:
+        "View and manage sacrament meeting schedules, programs, speakers, and hymns.",
+};
 
 export default function MeetingLayout({
     children,
