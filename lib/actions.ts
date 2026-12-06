@@ -4,6 +4,8 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { auth, signIn } from "@/auth";
+import { AuthError } from "next-auth";
 
 import {
     addMeeting,
@@ -16,6 +18,17 @@ export type ActionState = {
     errors?: Record<string, string[]>;
     message?: string;
 };
+
+// Verify that the user has an active session
+async function verifySession() {
+    const session = await auth();
+
+    if (!session?.user) {
+        throw new Error('Unauthorized: You must be logged in.');
+    }
+
+    return session.user;
+}
 
 // Validation schema for nested meeting data
 const hymnSchema = z.object({
@@ -105,6 +118,7 @@ export async function createMeeting(
     _prevState: ActionState,
     formData: FormData
 ): Promise<ActionState> {
+    await verifySession();
     const result = meetingSchema.safeParse(getMeetingFormData(formData));
 
     if (!result.success) {
@@ -130,6 +144,7 @@ export async function updateMeetingAction(
     _prevState: ActionState,
     formData: FormData
 ): Promise<ActionState> {
+    await verifySession();
     const id = Number(formData.get('id'));
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -171,6 +186,7 @@ export async function updateMeetingAction(
 export async function deleteMeetingAction(
     formData: FormData
 ): Promise<void> {
+    await verifySession();
     const id = Number(formData.get('id'));
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -195,3 +211,25 @@ export async function deleteMeetingAction(
 
     revalidatePath('/meetings');
 }
+
+
+export async function authenticate(
+    prevState: string | undefined,
+    formData: FormData,
+) {
+    try {
+        await signIn("credentials", formData);
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case "CredentialsSignin":
+                    return "Invalid email or password.";
+                default:
+                    return "Something went wrong.";
+            }
+        }
+
+        throw error;
+    }
+}
+
